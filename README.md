@@ -1,3 +1,5 @@
+**🇧🇷 Português** · [🇺🇸 English](README.en.md) · [🇫🇷 Français](README.fr.md)
+
 # SaaS Model
 
 Modelo base de SaaS: **React + Vite + TypeScript + Tailwind + shadcn/ui** no frontend, **Supabase** (auth, banco com RLS, Edge Functions), cobranças com **Asaas** (Pix, boleto e cartão) e e-mails transacionais com **Resend**. Deploy com Docker + Nginx no **Easypanel** (VPS Hostinger).
