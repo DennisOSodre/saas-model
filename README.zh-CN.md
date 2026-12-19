@@ -109,3 +109,11 @@ docker run --rm -p 8080:80 saas-model
 - Webhook 一次处理一个事件。如果 Asaas 在两个并发请求中投递**同一个**事件，两者都可能处理它。影响无害（状态更新是幂等的，只有在 `paid_email_sent_at` 为空时才发送邮件），但这不是严格的锁。
 - Nginx 未配置 CSP；如需更严格的响应头，请按你的域名自行配置。
 - hook 中的更改邮箱邮件（`email_change`）只是基础实现；使用前请测试该流程。
+
+## 许可证
+
+基于 MIT 许可证发布，详见 [LICENSE](LICENSE) 文件。
+
+## 作者
+
+由 [DennisOSodre](https://github.com/DennisOSodre) 在 Claude Code 的协助下创建。欢迎通过 issue 和 pull request 提出建议与贡献。

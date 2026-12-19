@@ -109,3 +109,11 @@ docker run --rm -p 8080:80 saas-model
 - El webhook procesa un evento a la vez. Si Asaas entrega el **mismo** evento en dos solicitudes simultáneas, ambas pueden procesarlo. El efecto es inofensivo (las actualizaciones de estado son idempotentes y el correo solo se envía mientras `paid_email_sent_at` esté vacío), pero no es un bloqueo estricto.
 - Nginx no tiene CSP; ajusta una a tu dominio si quieres encabezados más estrictos.
 - El correo de cambio de e-mail (`email_change`) en el hook es una implementación básica; prueba ese flujo antes de usarlo.
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Consulta el archivo [LICENSE](LICENSE).
+
+## Autor
+
+Creado por [DennisOSodre](https://github.com/DennisOSodre), con la ayuda de Claude Code. Las sugerencias y contribuciones son bienvenidas mediante issues y pull requests.
