@@ -116,4 +116,14 @@ Distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
 
 ## Autor
 
-Criado por [DennisOSodre](https://github.com/DennisOSodre), com o apoio do Claude Code. Sugestões e contribuições são bem-vindas por issues e pull requests.
+**Dennis Sodré**
+
+Especialista em Manutenção Elétrica Industrial, com mais de 10 anos de experiência em sistemas de potência, gestão de ativos, confiabilidade e operações industriais. Apaixonado por análise de dados, inteligência artificial, automação e pela criação de soluções digitais práticas para desafios reais da indústria.
+
+Atualmente foca no desenvolvimento de aplicações SaaS, agentes de IA, soluções de automação de negócios e plataformas orientadas a dados, usando tecnologias modernas. Meu objetivo é aproximar as Operações Industriais da Tecnologia, criando soluções que melhorem a eficiência, a tomada de decisão e a gestão de ativos.
+
+- GitHub: [@DennisOSodre](https://github.com/DennisOSodre)
+- LinkedIn: [in/dennisosodre](https://www.linkedin.com/in/dennisosodre)
+- Instagram: [@dennis.abrahao](https://www.instagram.com/dennis.abrahao)
+
+Este modelo foi criado com o apoio do Claude Code. Sugestões e contribuições são bem-vindas por issues e pull requests.
