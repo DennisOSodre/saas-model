@@ -1,4 +1,4 @@
-[🇧🇷 Português](README.md) · **🇺🇸 English** · [🇫🇷 Français](README.fr.md)
+[🇧🇷 Português](README.md) · **🇺🇸 English** · [🇫🇷 Français](README.fr.md) · [🇪🇸 Español](README.es.md) · [🇩🇪 Deutsch](README.de.md) · [🇮🇹 Italiano](README.it.md) · [🇨🇳 中文](README.zh-CN.md)
 
 # SaaS Model
 
