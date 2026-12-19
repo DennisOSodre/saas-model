@@ -1,0 +1,35 @@
+project_id = "saas-model"
+
+[auth]
+enabled = true
+site_url = "http://localhost:8080"
+additional_redirect_urls = ["http://localhost:8080/**"]
+enable_signup = true
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+
+# Send Email Hook: o Auth chama a Edge Function, que envia via Resend.
+# O segredo é injetado pelo ambiente (SEND_EMAIL_HOOK_SECRET); veja o README.
+[auth.hook.send_email]
+enabled = true
+uri = "http://host.docker.internal:54321/functions/v1/auth-email-hook"
+secrets = "env(SEND_EMAIL_HOOK_SECRET)"
+
+# O webhook do Asaas e o hook de e-mail não usam JWT do Supabase:
+# a autenticação é feita por token / assinatura dentro da própria função.
+[functions.asaas-webhook]
+verify_jwt = false
+
+[functions.auth-email-hook]
+verify_jwt = false
+
+[functions.asaas-create-payment]
+verify_jwt = true
+
+# Chamada apenas servidor-a-servidor: a função confere a service role no código.
+[functions.send-email]
+verify_jwt = false
