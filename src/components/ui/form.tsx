@@ -9,6 +9,7 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 
@@ -81,7 +82,9 @@ FormControl.displayName = "FormControl";
 const FormMessage = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, children, ...props }, ref) => {
     const { error, formMessageId } = useFormField();
-    const body = error ? String(error.message) : children;
+    const { t } = useTranslation();
+    // As mensagens dos schemas Zod são chaves de tradução (ex.: "validation.invalidEmail").
+    const body = error ? t(String(error.message)) : children;
     if (!body) return null;
     return (
       <p ref={ref} id={formMessageId} className={cn("text-sm font-medium text-destructive", className)} {...props}>

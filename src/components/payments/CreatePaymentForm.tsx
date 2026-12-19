@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -14,13 +15,14 @@ import type { PaymentRow } from "@/integrations/supabase/types";
 
 const schema = z.object({
   method: z.enum(["PIX", "BOLETO", "CREDIT_CARD"]),
-  value: z.number({ error: "Informe um valor" }).min(5, "Valor mínimo: R$ 5,00"),
+  value: z.number({ error: "validation.valueRequired" }).min(5, "validation.valueMin"),
   description: z.string().max(200).optional(),
-  cpfCnpj: z.string().refine((v) => [11, 14].includes(onlyDigits(v).length), "CPF ou CNPJ inválido"),
+  cpfCnpj: z.string().refine((v) => [11, 14].includes(onlyDigits(v).length), "validation.documentInvalid"),
 });
 type Values = z.infer<typeof schema>;
 
 export function CreatePaymentForm() {
+  const { t } = useTranslation();
   const create = useCreatePayment();
   const [created, setCreated] = useState<PaymentRow | null>(null);
   const form = useForm<Values>({
@@ -32,22 +34,22 @@ export function CreatePaymentForm() {
     try {
       const payment = await create.mutateAsync({ ...v, cpfCnpj: onlyDigits(v.cpfCnpj) });
       setCreated(payment);
-      toast({ title: "Cobrança criada" });
+      toast({ title: t("payments.form.createdToast") });
     } catch (e) {
-      toast({ variant: "destructive", title: "Erro ao criar cobrança", description: (e as Error).message });
+      toast({ variant: "destructive", title: t("payments.form.errorTitle"), description: (e as Error).message });
     }
   };
 
   return (
     <div className="space-y-6">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
             name="method"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Forma de pagamento</FormLabel>
+                <FormLabel>{t("payments.form.method")}</FormLabel>
                 <Select value={field.value} onValueChange={field.onChange}>
                   <FormControl>
                     <SelectTrigger>
@@ -55,9 +57,9 @@ export function CreatePaymentForm() {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="PIX">Pix</SelectItem>
-                    <SelectItem value="BOLETO">Boleto</SelectItem>
-                    <SelectItem value="CREDIT_CARD">Cartão de crédito</SelectItem>
+                    <SelectItem value="PIX">{t("payments.methods.PIX")}</SelectItem>
+                    <SelectItem value="BOLETO">{t("payments.methods.BOLETO")}</SelectItem>
+                    <SelectItem value="CREDIT_CARD">{t("payments.methods.CREDIT_CARD")}</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -69,7 +71,7 @@ export function CreatePaymentForm() {
             name="value"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Valor (R$)</FormLabel>
+                <FormLabel>{t("payments.form.value")}</FormLabel>
                 <FormControl>
                   <Input
                     type="number"
@@ -89,7 +91,7 @@ export function CreatePaymentForm() {
             name="cpfCnpj"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>CPF/CNPJ</FormLabel>
+                <FormLabel>{t("payments.form.document")}</FormLabel>
                 <FormControl>
                   <Input
                     inputMode="numeric"
@@ -107,7 +109,7 @@ export function CreatePaymentForm() {
             name="description"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Descrição (opcional)</FormLabel>
+                <FormLabel>{t("payments.form.description")}</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
@@ -116,26 +118,26 @@ export function CreatePaymentForm() {
             )}
           />
           <Button type="submit" disabled={create.isPending}>
-            {create.isPending ? "Gerando…" : "Gerar cobrança"}
+            {create.isPending ? t("payments.form.submitting") : t("payments.form.submit")}
           </Button>
         </form>
       </Form>
 
       {created && (
         <div className="space-y-3 rounded-lg border p-4">
-          <p className="text-sm font-medium">Cobrança gerada</p>
+          <p className="text-sm font-medium">{t("payments.form.createdTitle")}</p>
           {created.method === "PIX" && <PixQrCode qrCode={created.pix_qr_code} payload={created.pix_payload} />}
           {created.method === "BOLETO" && created.bank_slip_url && (
             <Button asChild variant="outline">
               <a href={created.bank_slip_url} target="_blank" rel="noopener noreferrer">
-                Abrir boleto
+                {t("payments.form.openBoleto")}
               </a>
             </Button>
           )}
           {created.method === "CREDIT_CARD" && created.invoice_url && (
             <Button asChild>
               <a href={created.invoice_url} target="_blank" rel="noopener noreferrer">
-                Pagar com cartão
+                {t("payments.form.payWithCard")}
               </a>
             </Button>
           )}

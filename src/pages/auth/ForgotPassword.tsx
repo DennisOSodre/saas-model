@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -10,10 +11,11 @@ import { Input } from "@/components/ui/input";
 import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 
-const schema = z.object({ email: z.string().email("E-mail inválido") });
+const schema = z.object({ email: z.string().email("validation.invalidEmail") });
 type Values = z.infer<typeof schema>;
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
   const { requestPasswordReset } = useAuth();
   const [sent, setSent] = useState(false);
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: "" } });
@@ -23,33 +25,31 @@ export default function ForgotPassword() {
       await requestPasswordReset(v.email);
       setSent(true);
     } catch (e) {
-      toast({ variant: "destructive", title: "Erro", description: (e as Error).message });
+      toast({ variant: "destructive", title: t("common.error"), description: (e as Error).message });
     }
   };
 
   return (
     <AuthCard
-      title="Recuperar senha"
-      description="Enviaremos um link para você criar uma nova senha."
+      title={t("auth.forgot.title")}
+      description={t("auth.forgot.description")}
       footer={
         <Link to="/login" className="text-primary hover:underline">
-          Voltar ao login
+          {t("auth.forgot.back")}
         </Link>
       }
     >
       {sent ? (
-        <p className="text-sm text-muted-foreground">
-          Se o e-mail estiver cadastrado, você receberá o link em instantes.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("auth.forgot.sent")}</p>
       ) : (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>E-mail</FormLabel>
+                  <FormLabel>{t("auth.email")}</FormLabel>
                   <FormControl>
                     <Input type="email" autoComplete="email" {...field} />
                   </FormControl>
@@ -58,7 +58,7 @@ export default function ForgotPassword() {
               )}
             />
             <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "Enviando…" : "Enviar link"}
+              {form.formState.isSubmitting ? t("auth.forgot.submitting") : t("auth.forgot.submit")}
             </Button>
           </form>
         </Form>

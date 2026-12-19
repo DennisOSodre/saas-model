@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -11,12 +12,13 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 
 const schema = z
-  .object({ password: z.string().min(8, "Mínimo de 8 caracteres"), confirm: z.string() })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "As senhas não coincidem" });
+  .object({ password: z.string().min(8, "validation.passwordMin"), confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "validation.passwordMismatch" });
 type Values = z.infer<typeof schema>;
 
 /** O link do e-mail cria uma sessão de recuperação; só então a senha pode ser trocada. */
 export default function ResetPassword() {
+  const { t } = useTranslation();
   const { user, loading, updatePassword } = useAuth();
   const navigate = useNavigate();
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { password: "", confirm: "" } });
@@ -24,10 +26,10 @@ export default function ResetPassword() {
   const onSubmit = async (v: Values) => {
     try {
       await updatePassword(v.password);
-      toast({ title: "Senha atualizada" });
+      toast({ title: t("auth.reset.success") });
       navigate("/dashboard", { replace: true });
     } catch (e) {
-      toast({ variant: "destructive", title: "Erro", description: (e as Error).message });
+      toast({ variant: "destructive", title: t("common.error"), description: (e as Error).message });
     }
   };
 
@@ -35,26 +37,23 @@ export default function ResetPassword() {
 
   if (!user) {
     return (
-      <AuthCard title="Link inválido ou expirado">
-        <p className="text-sm text-muted-foreground">
-          Solicite um novo link em{" "}
-          <Link to="/forgot-password" className="text-primary hover:underline">
-            recuperar senha
-          </Link>
-          .
-        </p>
+      <AuthCard title={t("auth.reset.invalidTitle")}>
+        <p className="text-sm text-muted-foreground">{t("auth.reset.invalidBody")}</p>
+        <Link to="/forgot-password" className="text-sm text-primary hover:underline">
+          {t("auth.reset.requestNew")}
+        </Link>
       </AuthCard>
     );
   }
 
   return (
-    <AuthCard title="Nova senha" description="Escolha uma nova senha para sua conta.">
+    <AuthCard title={t("auth.reset.title")} description={t("auth.reset.description")}>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {(
             [
-              ["password", "Nova senha"],
-              ["confirm", "Confirmar senha"],
+              ["password", "auth.reset.newPassword"],
+              ["confirm", "auth.confirmPassword"],
             ] as const
           ).map(([name, label]) => (
             <FormField
@@ -63,7 +62,7 @@ export default function ResetPassword() {
               name={name}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{label}</FormLabel>
+                  <FormLabel>{t(label)}</FormLabel>
                   <FormControl>
                     <Input type="password" autoComplete="new-password" {...field} />
                   </FormControl>
@@ -73,7 +72,7 @@ export default function ResetPassword() {
             />
           ))}
           <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Salvando…" : "Salvar senha"}
+            {form.formState.isSubmitting ? t("auth.reset.submitting") : t("auth.reset.submit")}
           </Button>
         </form>
       </Form>

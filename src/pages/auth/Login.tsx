@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -10,12 +11,13 @@ import { toast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 
 const schema = z.object({
-  email: z.string().email("E-mail inválido"),
-  password: z.string().min(1, "Informe a senha"),
+  email: z.string().email("validation.invalidEmail"),
+  password: z.string().min(1, "validation.passwordRequired"),
 });
 type Values = z.infer<typeof schema>;
 
 export default function Login() {
+  const { t } = useTranslation();
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -27,31 +29,31 @@ export default function Login() {
       await signIn(v.email, v.password);
       navigate(from, { replace: true });
     } catch (e) {
-      toast({ variant: "destructive", title: "Não foi possível entrar", description: (e as Error).message });
+      toast({ variant: "destructive", title: t("auth.login.errorTitle"), description: (e as Error).message });
     }
   };
 
   return (
     <AuthCard
-      title="Entrar"
-      description="Acesse sua conta"
+      title={t("auth.login.title")}
+      description={t("auth.login.description")}
       footer={
         <>
-          Não tem conta?{" "}
+          {t("auth.login.noAccount")}{" "}
           <Link to="/signup" className="text-primary hover:underline">
-            Cadastre-se
+            {t("auth.login.signupLink")}
           </Link>
         </>
       }
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>E-mail</FormLabel>
+                <FormLabel>{t("auth.email")}</FormLabel>
                 <FormControl>
                   <Input type="email" autoComplete="email" {...field} />
                 </FormControl>
@@ -65,9 +67,9 @@ export default function Login() {
             render={({ field }) => (
               <FormItem>
                 <div className="flex items-center justify-between">
-                  <FormLabel>Senha</FormLabel>
+                  <FormLabel>{t("auth.password")}</FormLabel>
                   <Link to="/forgot-password" className="text-xs text-primary hover:underline">
-                    Esqueci a senha
+                    {t("auth.login.forgot")}
                   </Link>
                 </div>
                 <FormControl>
@@ -78,7 +80,7 @@ export default function Login() {
             )}
           />
           <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Entrando…" : "Entrar"}
+            {form.formState.isSubmitting ? t("auth.login.submitting") : t("auth.login.submit")}
           </Button>
         </form>
       </Form>

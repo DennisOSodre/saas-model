@@ -1,8 +1,13 @@
+import i18n, { intlLocale } from "@/i18n";
+
+const locale = () => intlLocale(i18n.resolvedLanguage);
+
+/** Valores são sempre em reais (BRL, moeda do Asaas); só a formatação muda com o idioma. */
 export const formatCurrency = (value: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  new Intl.NumberFormat(locale(), { style: "currency", currency: "BRL" }).format(value);
 
 export const formatDate = (iso: string | null | undefined) =>
-  iso ? new Intl.DateTimeFormat("pt-BR", { dateStyle: "short" }).format(new Date(iso)) : "—";
+  iso ? new Intl.DateTimeFormat(locale(), { dateStyle: "short" }).format(new Date(iso)) : "—";
 
 export const onlyDigits = (v: string) => v.replace(/\D/g, "");
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/AuthCard";
@@ -12,15 +13,16 @@ import { useAuth } from "@/hooks/useAuth";
 
 const schema = z
   .object({
-    fullName: z.string().trim().min(2, "Informe seu nome"),
-    email: z.string().email("E-mail inválido"),
-    password: z.string().min(8, "Mínimo de 8 caracteres"),
+    fullName: z.string().trim().min(2, "validation.nameRequired"),
+    email: z.string().email("validation.invalidEmail"),
+    password: z.string().min(8, "validation.passwordMin"),
     confirm: z.string(),
   })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "As senhas não coincidem" });
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "validation.passwordMismatch" });
 type Values = z.infer<typeof schema>;
 
 export default function Signup() {
+  const { t } = useTranslation();
   const { signUp } = useAuth();
   const navigate = useNavigate();
   const [sent, setSent] = useState(false);
@@ -35,45 +37,42 @@ export default function Signup() {
       if (needsConfirmation) setSent(true);
       else navigate("/dashboard", { replace: true });
     } catch (e) {
-      toast({ variant: "destructive", title: "Não foi possível cadastrar", description: (e as Error).message });
+      toast({ variant: "destructive", title: t("auth.signup.errorTitle"), description: (e as Error).message });
     }
   };
 
   if (sent) {
     return (
-      <AuthCard title="Confirme seu e-mail" description="Enviamos um link de confirmação para o seu e-mail.">
-        <p className="text-sm text-muted-foreground">
-          Clique no link recebido para ativar a conta. Depois,{" "}
-          <Link to="/login" className="text-primary hover:underline">
-            faça login
-          </Link>
-          .
-        </p>
+      <AuthCard title={t("auth.signup.confirmTitle")} description={t("auth.signup.confirmDescription")}>
+        <p className="text-sm text-muted-foreground">{t("auth.signup.confirmBody")}</p>
+        <Link to="/login" className="text-sm text-primary hover:underline">
+          {t("auth.signup.goToLogin")}
+        </Link>
       </AuthCard>
     );
   }
 
   return (
     <AuthCard
-      title="Criar conta"
-      description="Comece em poucos segundos"
+      title={t("auth.signup.title")}
+      description={t("auth.signup.description")}
       footer={
         <>
-          Já tem conta?{" "}
+          {t("auth.signup.haveAccount")}{" "}
           <Link to="/login" className="text-primary hover:underline">
-            Entrar
+            {t("auth.signup.loginLink")}
           </Link>
         </>
       }
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {(
             [
-              ["fullName", "Nome completo", "text", "name"],
-              ["email", "E-mail", "email", "email"],
-              ["password", "Senha", "password", "new-password"],
-              ["confirm", "Confirmar senha", "password", "new-password"],
+              ["fullName", "auth.signup.fullName", "text", "name"],
+              ["email", "auth.email", "email", "email"],
+              ["password", "auth.password", "password", "new-password"],
+              ["confirm", "auth.confirmPassword", "password", "new-password"],
             ] as const
           ).map(([name, label, type, ac]) => (
             <FormField
@@ -82,7 +81,7 @@ export default function Signup() {
               name={name}
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{label}</FormLabel>
+                  <FormLabel>{t(label)}</FormLabel>
                   <FormControl>
                     <Input type={type} autoComplete={ac} {...field} />
                   </FormControl>
@@ -92,7 +91,7 @@ export default function Signup() {
             />
           ))}
           <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? "Criando…" : "Criar conta"}
+            {form.formState.isSubmitting ? t("auth.signup.submitting") : t("auth.signup.submit")}
           </Button>
         </form>
       </Form>

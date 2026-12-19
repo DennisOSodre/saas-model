@@ -25,6 +25,19 @@ description: Use ao criar ou alterar telas, formulários, rotas, autenticação 
 - Tailwind **v3** com variáveis CSS de tema em `src/index.css` (claro/escuro). Use tokens (`bg-background`, `text-muted-foreground`, `border-input`), não cores soltas.
 - Formatação de moeda/data/CPF-CNPJ: `src/lib/format.ts`.
 
+## Idiomas (i18n)
+
+O app é multilíngue: **pt** (padrão), **en**, **es**, **fr**, **de**, **it** e **zh**, com `i18next` + `react-i18next`.
+
+- Traduções em `src/i18n/locales/<código>.ts`. `pt.ts` é a base e define o tipo `Translation`; os outros arquivos são tipados com ele, então **faltar uma chave em qualquer idioma quebra o `typecheck`**.
+- **Nenhum texto visível fixo no código.** Use `const { t } = useTranslation()` e `t("area.chave")`. Texto novo → adicione a chave nos **7** arquivos.
+- **Validação (Zod):** a mensagem do schema é a **chave** (ex.: `z.string().email("validation.invalidEmail")`); o `FormMessage` traduz na exibição. Assim a mensagem muda de idioma sem recriar o schema.
+- Formulários usam `noValidate`: sem isso o navegador mostra a própria bolha de validação, no idioma do navegador, em vez da mensagem traduzida.
+- Datas e moeda: `formatCurrency`/`formatDate` (`src/lib/format.ts`) usam o idioma atual; o valor continua em **BRL**.
+- O seletor é `<LanguageSwitcher />` (cabeçalho do app, home e telas de auth). A escolha fica em `localStorage` (`lang`); sem escolha, vale o idioma do navegador, e se não for suportado, português.
+- Novo idioma: crie `locales/<código>.ts`, registre em `LANGUAGES` e em `resources` (`src/i18n/index.ts`) e traduza também o README (`README.<código>.md` + barra de idiomas).
+- **Fora do escopo do app:** os e-mails (Edge Functions) e as mensagens de erro vindas do Supabase/Asaas continuam no idioma original do servidor.
+
 ## Cuidados com TypeScript 6
 
 - Não use `baseUrl` no `tsconfig`; o `paths` do alias funciona sem ele.
